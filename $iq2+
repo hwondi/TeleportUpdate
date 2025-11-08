@@ -1,0 +1,108 @@
+local player = game.Players.LocalPlayer
+local savedPosition = nil
+
+local function createUI()
+    local screenGui = Instance.new("ScreenGui")
+    screenGui.Name = "RGBTeleportGui"
+    screenGui.Parent = player.PlayerGui
+
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0, 250, 0, 140)
+    frame.Position = UDim2.new(0.5, -125, 0.5, -70)
+    frame.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+    frame.BorderSizePixel = 0
+    frame.Parent = screenGui
+
+    -- Minimize Button
+    local minimizeBtn = Instance.new("TextButton", frame)
+    minimizeBtn.Size = UDim2.new(0, 30, 0, 30)
+    minimizeBtn.Position = UDim2.new(1, -35, 0, 5)
+    minimizeBtn.Text = "-"
+    minimizeBtn.Font = Enum.Font.Nunito
+    minimizeBtn.TextSize = 20
+    minimizeBtn.BackgroundTransparency = 0.25
+
+    local saveBtn = Instance.new("TextButton", frame)
+    saveBtn.Size = UDim2.new(0, 220, 0, 40)
+    saveBtn.Position = UDim2.new(0, 15, 0, 40)
+    saveBtn.Text = "Salvar Posição"
+    saveBtn.Font = Enum.Font.Nunito
+    saveBtn.TextSize = 20
+    saveBtn.BackgroundTransparency = 0.15
+
+    local tpBtn = Instance.new("TextButton", frame)
+    tpBtn.Size = UDim2.new(0, 220, 0, 40)
+    tpBtn.Position = UDim2.new(0, 15, 0, 90)
+    tpBtn.Text = "Teleportar"
+    tpBtn.Font = Enum.Font.Nunito
+    tpBtn.TextSize = 20
+    tpBtn.BackgroundTransparency = 0.15
+
+    -- Minimized state and restore button
+    local isMinimized = false
+
+    local restoreBtn = Instance.new("TextButton", screenGui)
+    restoreBtn.Size = UDim2.new(0, 100, 0, 30)
+    restoreBtn.Position = UDim2.new(0.5, -50, 0.5, -85)
+    restoreBtn.Text = "Restaurar Painel"
+    restoreBtn.Font = Enum.Font.Nunito
+    restoreBtn.TextSize = 16
+    restoreBtn.BackgroundTransparency = 0.25
+    restoreBtn.Visible = false
+
+    minimizeBtn.MouseButton1Click:Connect(function()
+        frame.Visible = false
+        restoreBtn.Visible = true
+        isMinimized = true
+    end)
+
+    restoreBtn.MouseButton1Click:Connect(function()
+        frame.Visible = true
+        restoreBtn.Visible = false
+        isMinimized = false
+    end)
+
+    local hue = 0
+    local runService = game:GetService("RunService")
+    runService.RenderStepped:Connect(function()
+        hue = (hue + 0.01) % 1
+        local color = Color3.fromHSV(hue, 1, 1)
+        if frame.Visible then
+            frame.BackgroundColor3 = color
+            saveBtn.BackgroundColor3 = color
+            tpBtn.BackgroundColor3 = color
+            minimizeBtn.BackgroundColor3 = color
+        end
+        restoreBtn.BackgroundColor3 = color
+    end)
+
+    saveBtn.MouseButton1Click:Connect(function()
+        local char = player.Character or player.CharacterAdded:Wait()
+        local root = char:FindFirstChild("HumanoidRootPart")
+        if root then
+            savedPosition = root.Position
+            saveBtn.Text = "Posição Salva!"
+            wait(1)
+            saveBtn.Text = "Salvar Posição"
+        end
+    end)
+
+    tpBtn.MouseButton1Click:Connect(function()
+        if savedPosition then
+            local char = player.Character or player.CharacterAdded:Wait()
+            local root = char:FindFirstChild("HumanoidRootPart")
+            if root then
+                root.CFrame = CFrame.new(savedPosition)
+                tpBtn.Text = "Teleportado!"
+                wait(1)
+                tpBtn.Text = "Teleportar"
+            end
+        else
+            tpBtn.Text = "Nenhuma posição!"
+            wait(1)
+            tpBtn.Text = "Teleportar"
+        end
+    end)
+end
+
+createUI()
